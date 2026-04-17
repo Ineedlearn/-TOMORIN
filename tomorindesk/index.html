@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline';">
+  <title>TomorinPet - 高松灯桌面宠物</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 主容器 -->
+  <div id="app">
+    <!-- 拖拽区域 - 四周边缘 -->
+    <div class="drag-edge top"></div>
+    <div class="drag-edge bottom"></div>
+    <div class="drag-edge left"></div>
+    <div class="drag-edge right"></div>
+
+    <!-- 企鹅容器 -->
+    <div id="penguin-container" class="penguin-container">
+      <!-- 企鹅图片 -->
+      <img id="penguin" src="2d/tomorin.png" alt="Tomorin" class="penguin" draggable="false">
+
+      <!-- 随机 GIF 播放容器 -->
+      <div id="gif-container" class="gif-container hidden">
+        <img id="gif-player" src="" alt="Animation" class="gif-player">
+      </div>
+
+      <!-- 企鹅配件容器（叠加在企鹅上方） -->
+      <div id="accessories" class="accessories"></div>
+
+      <!-- 天气卡片 -->
+      <div id="weather-card" class="weather-card">
+        <span class="weather-close" id="weather-close">×</span>
+        <div class="weather-city" id="weather-city">加载中...</div>
+        <div class="weather-temp" id="weather-temp">--°C</div>
+        <div class="weather-icon" id="weather-icon">🌤️</div>
+        <div class="weather-feels" id="weather-feels">体感: --°C</div>
+      </div>
+
+      <!-- 放大缩小按钮 -->
+      <div class="zoom-controls">
+        <button class="zoom-btn zoom-in" id="zoom-in">+</button>
+        <button class="zoom-btn zoom-out" id="zoom-out">-</button>
+      </div>
+
+      <!-- 气泡对话框 -->
+      <div id="speech-bubble" class="speech-bubble hidden">
+        <div id="speech-text" class="speech-text"></div>
+      </div>
+
+      <!-- 亲密度显示 -->
+      <div id="intimacy-display" class="intimacy-display hidden">
+        <span id="intimacy-value">0</span>
+        <span class="intimacy-label">💖</span>
+        <span id="intimacy-title" class="intimacy-title">陌生企鹅</span>
+      </div>
+
+      <!-- 发声按钮 -->
+      <button id="voice-btn" class="voice-btn">🔊</button>
+    </div>
+
+    <!-- 右键菜单 -->
+    <div id="context-menu" class="context-menu hidden">
+      <div class="menu-item" data-action="weather">
+        <span class="menu-icon">🌤️</span>
+        <span class="menu-text">查看天气</span>
+        <span class="menu-detail" id="menu-weather-detail">--°C</span>
+      </div>
+      <div class="menu-item" data-action="music">
+        <span class="menu-icon">🎵</span>
+        <span class="menu-text">正在听</span>
+        <span class="menu-detail" id="menu-music-detail">无</span>
+      </div>
+      <div class="menu-separator"></div>
+      <div class="menu-item" data-action="play-voice">
+        <span class="menu-icon">🔊</span>
+        <span class="menu-text">播放语音</span>
+      </div>
+      <div class="menu-item" data-action="feed-pet">
+        <span class="menu-icon">🍽️</span>
+        <span class="menu-text">喂食</span>
+      </div>
+      <div class="menu-item" data-action="talk">
+        <span class="menu-icon">💬</span>
+        <span class="menu-text">和灯说话</span>
+      </div>
+      <div class="menu-item" data-action="notes">
+        <span class="menu-icon">📝</span>
+        <span class="menu-text">打开笔记</span>
+      </div>
+      <div class="menu-separator"></div>
+      <div class="menu-item" data-action="settings">
+        <span class="menu-icon">⚙️</span>
+        <span class="menu-text">设置</span>
+      </div>
+      <div class="menu-separator"></div>
+      <div class="menu-item" data-action="hide">
+        <span class="menu-icon">👁️</span>
+        <span class="menu-text">隐藏宠物</span>
+      </div>
+    </div>
+
+    <!-- 喂食面板 -->
+    <div id="feed-panel" class="feed-panel hidden">
+      <div class="feed-header">选择食物</div>
+      <div class="food-list">
+        <div class="food-item" data-food="fish">
+          <span class="food-emoji">🐟</span>
+          <span class="food-name">小鱼</span>
+          <span class="food-intimacy">+3</span>
+        </div>
+        <div class="food-item" data-food="riceball">
+          <span class="food-emoji">🍙</span>
+          <span class="food-name">饭团</span>
+          <span class="food-intimacy">+2</span>
+        </div>
+        <div class="food-item" data-food="strawberry">
+          <span class="food-emoji">🍓</span>
+          <span class="food-name">草莓</span>
+          <span class="food-intimacy">+2</span>
+        </div>
+        <div class="food-item" data-food="coffee">
+          <span class="food-emoji">☕</span>
+          <span class="food-name">咖啡</span>
+          <span class="food-intimacy">+1</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 对话面板 -->
+    <div id="dialog-panel" class="dialog-panel hidden">
+      <div class="dialog-header">
+        <span>和灯说话</span>
+        <button class="close-btn" data-close="dialog">×</button>
+      </div>
+      <div class="dialog-history" id="dialog-history"></div>
+      <div class="dialog-input-area">
+        <input type="text" id="dialog-input" placeholder="说点什么吧..." maxlength="100">
+        <button id="send-dialog">发送</button>
+      </div>
+    </div>
+
+    <!-- 笔记面板 -->
+    <div id="notes-panel" class="notes-panel hidden">
+      <div class="notes-header">
+        <span>📝 我的笔记</span>
+        <button class="close-btn" data-close="notes">×</button>
+      </div>
+      <div class="notes-list" id="notes-list"></div>
+      <div class="notes-input-area">
+        <textarea id="note-input" placeholder="添加新笔记..." rows="3"></textarea>
+        <button id="add-note">添加</button>
+      </div>
+    </div>
+
+    <!-- 设置面板 -->
+    <div id="settings-panel" class="settings-panel hidden">
+      <div class="settings-header">
+        <span>⚙️ 设置</span>
+        <button class="close-btn" data-close="settings">×</button>
+      </div>
+      <div class="settings-content">
+        <div class="setting-item">
+          <label>OpenWeatherMap API Key:</label>
+          <input type="password" id="openweather-key" placeholder="输入 API Key">
+        </div>
+        <div class="setting-item">
+          <label>OpenAI API Key:</label>
+          <input type="password" id="openai-key" placeholder="输入 API Key">
+        </div>
+        <div class="setting-item">
+          <label>API Base URL:</label>
+          <input type="text" id="openai-base-url" placeholder="https://api.openai.com/v1">
+        </div>
+        <div class="setting-item">
+          <label>你的名字:</label>
+          <input type="text" id="user-name" placeholder="朋友">
+        </div>
+        <button id="save-settings">保存设置</button>
+      </div>
+    </div>
+
+    <!-- 隐藏的音频播放器 -->
+    <audio id="audio-player" preload="auto"></audio>
+
+    <!-- 拖拽区域 - 在最顶层，但点击可以穿透 -->
+    <div id="drag-area" class="drag-area"></div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
